@@ -7,6 +7,11 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { getDefaultRouteForPermissions } from '@/router/PermissionRoute';
 
+const DEMO_ACCOUNT = {
+  username: 'admin',
+  password: '123456',
+};
+
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -43,6 +48,12 @@ export default function LoginPage() {
     } catch (err: any) {
       setLocalError(err?.data?.message || 'Đăng nhập thất bại. Vui lòng kiểm tra lại tài khoản và mật khẩu.');
     }
+  };
+
+  const handleFillDemoAccount = () => {
+    setEmail(DEMO_ACCOUNT.username);
+    setPassword(DEMO_ACCOUNT.password);
+    setLocalError(null);
   };
 
   return (
@@ -120,6 +131,23 @@ export default function LoginPage() {
               {isLoading ? 'Đang đăng nhập...' : 'Đăng nhập'}
             </Button>
           </form>
+
+          {/* Demo Account Hint */}
+          <div className="mt-sm px-sm py-xs bg-surface-container-low border border-outline-variant/60 flex items-center justify-between gap-xs text-xs text-on-surface-variant">
+            <span className="truncate">
+              Demo: <strong className="font-mono font-semibold text-on-surface">{DEMO_ACCOUNT.username}</strong>
+              {' / '}
+              <strong className="font-mono font-semibold text-on-surface">{DEMO_ACCOUNT.password}</strong>
+            </span>
+            <button
+              type="button"
+              onClick={handleFillDemoAccount}
+              disabled={isLoading}
+              className="shrink-0 font-semibold text-primary hover:underline underline-offset-2 disabled:opacity-50"
+            >
+              Điền nhanh
+            </button>
+          </div>
 
           <div className="mt-lg pt-md border-t border-t-outline/10 text-center">
             <p className="font-body-sm text-body-sm text-on-surface-variant">
