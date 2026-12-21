@@ -7,10 +7,20 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { getDefaultRouteForPermissions } from '@/router/PermissionRoute';
 
-const DEMO_ACCOUNT = {
-  username: 'admin',
-  password: '123456',
-};
+const DEMO_ACCOUNTS = [
+  { role: 'Admin', username: 'admin', password: '123456' },
+  { role: 'Bán hàng', username: 'sale01', password: '123456' },
+  { role: 'Kho', username: 'wh01', password: '123456' },
+  { role: 'CSKH', username: 'cs01', password: '123456' },
+] as const;
+
+type DemoAccount = (typeof DEMO_ACCOUNTS)[number];
+
+const SHARED_DEMO_PASSWORD = DEMO_ACCOUNTS.every(
+  (acc) => acc.password === DEMO_ACCOUNTS[0].password
+)
+  ? DEMO_ACCOUNTS[0].password
+  : null;
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -50,9 +60,9 @@ export default function LoginPage() {
     }
   };
 
-  const handleFillDemoAccount = () => {
-    setEmail(DEMO_ACCOUNT.username);
-    setPassword(DEMO_ACCOUNT.password);
+  const handleFillDemoAccount = (account: DemoAccount) => {
+    setEmail(account.username);
+    setPassword(account.password);
     setLocalError(null);
   };
 
@@ -132,21 +142,46 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          {/* Demo Account Hint */}
-          <div className="mt-sm px-sm py-xs bg-surface-container-low border border-outline-variant/60 flex items-center justify-between gap-xs text-xs text-on-surface-variant">
-            <span className="truncate">
-              Demo: <strong className="font-mono font-semibold text-on-surface">{DEMO_ACCOUNT.username}</strong>
-              {' / '}
-              <strong className="font-mono font-semibold text-on-surface">{DEMO_ACCOUNT.password}</strong>
-            </span>
-            <button
-              type="button"
-              onClick={handleFillDemoAccount}
-              disabled={isLoading}
-              className="shrink-0 font-semibold text-primary hover:underline underline-offset-2 disabled:opacity-50"
-            >
-              Điền nhanh
-            </button>
+          {/* Demo Accounts Quick Fill */}
+          <div className="mt-sm">
+            <p className="mb-xs text-[12px] text-on-surface-variant text-center">
+              Tài khoản demo
+              {SHARED_DEMO_PASSWORD && (
+                <>
+                  {' '}
+                  (MK: <strong className="font-mono font-semibold text-on-surface">{SHARED_DEMO_PASSWORD}</strong>)
+                </>
+              )}
+              {' '}— bấm để điền nhanh:
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-xs">
+              {DEMO_ACCOUNTS.map((account) => {
+                const isSelected = email === account.username;
+                return (
+                  <button
+                    key={account.username}
+                    type="button"
+                    onClick={() => handleFillDemoAccount(account)}
+                    disabled={isLoading}
+                    title={`${account.username} / ${account.password}`}
+                    className={`px-xs py-1.5 border text-center transition-colors disabled:opacity-50 ${
+                      isSelected
+                        ? 'border-primary bg-primary-fixed/50 text-primary'
+                        : 'border-outline-variant/60 bg-surface-container-low text-on-surface hover:border-primary/60 hover:text-primary'
+                    }`}
+                  >
+                    <span className="block text-[11px] font-semibold leading-tight">{account.role}</span>
+                    <span
+                      className={`block text-[11px] font-mono leading-tight ${
+                        isSelected ? 'text-primary/80' : 'text-on-surface-variant'
+                      }`}
+                    >
+                      {account.username}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="mt-lg pt-md border-t border-t-outline/10 text-center">
